@@ -1,0 +1,87 @@
+import { CreateStudentUseCase } from '../../application/use-cases/create-student.use-case';
+import { CreateStudentWithEnrollmentUseCase } from '../../application/use-cases/create-student-with-enrollment.use-case';
+import { UpdateStudentUseCase } from '../../application/use-cases/update-student.use-case';
+import { BulkCreateStudentsUseCase } from '../../application/use-cases/bulk-create-students.use-case';
+import { GetStudentsUseCase } from '../../application/use-cases/get-students.use-case';
+import { CreateStudentDto, UpdateStudentDto, BulkCreateStudentsDto } from '../dtos/student.dto';
+export declare class StudentController {
+    private readonly createStudentUseCase;
+    private readonly createStudentWithEnrollmentUseCase;
+    private readonly updateStudentUseCase;
+    private readonly bulkCreateStudentsUseCase;
+    private readonly getStudentsUseCase;
+    constructor(createStudentUseCase: CreateStudentUseCase, createStudentWithEnrollmentUseCase: CreateStudentWithEnrollmentUseCase, updateStudentUseCase: UpdateStudentUseCase, bulkCreateStudentsUseCase: BulkCreateStudentsUseCase, getStudentsUseCase: GetStudentsUseCase);
+    createStudent(userId: string, dto: CreateStudentDto): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        userId: string;
+        listId: number;
+        status: import("@prisma/client").$Enums.Status;
+        firstName: string;
+        lastName: string;
+        code: string;
+        birthday: Date | null;
+        motherNumber: string | null;
+        fatherNumber: string | null;
+        phoneNumber: string | null;
+    }>;
+    createStudentWithEnrollment(userId: string, dto: CreateStudentDto): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        userId: string;
+        listId: number;
+        status: import("@prisma/client").$Enums.Status;
+        firstName: string;
+        lastName: string;
+        code: string;
+        birthday: Date | null;
+        motherNumber: string | null;
+        fatherNumber: string | null;
+        phoneNumber: string | null;
+    }>;
+    bulkCreateStudents(userId: string, dto: BulkCreateStudentsDto): Promise<import("@prisma/client").Prisma.BatchPayload>;
+    updateStudent(userId: string, id: number, dto: UpdateStudentDto): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        userId: string;
+        listId: number;
+        status: import("@prisma/client").$Enums.Status;
+        firstName: string;
+        lastName: string;
+        code: string;
+        birthday: Date | null;
+        motherNumber: string | null;
+        fatherNumber: string | null;
+        phoneNumber: string | null;
+    }>;
+    getStudents(userId: string, listId?: string, classroomListId?: string, unitNumber?: string): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        userId: string;
+        listId: number;
+        status: import("@prisma/client").$Enums.Status;
+        firstName: string;
+        lastName: string;
+        code: string;
+        birthday: Date | null;
+        motherNumber: string | null;
+        fatherNumber: string | null;
+        phoneNumber: string | null;
+    }[] | {
+        id: number;
+        name: string;
+        code: string;
+        birthday: Date | null;
+        status: import("@prisma/client").$Enums.Status;
+        listName: string;
+        qualification: number;
+    }[]>;
+}

@@ -1,0 +1,194 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Status {
+  ACTIVE
+  BANNED
+  DELETED
+  SUSPENDED
+}
+
+enum Grade {
+  PRIMERO
+  SEGUNDO
+  TERCERO
+  CUARTO
+  QUINTO
+  SEXTO
+}
+
+enum Section {
+  A
+  B
+  C
+  D
+  E
+  F
+  G
+}
+
+enum Level {
+  PRIMARIA
+  BASICO
+}
+
+enum ClassroomType {
+  UNIDAD
+  SEMESTRE
+  TRIMESTRE
+}
+
+enum ActivityType {
+  DECLARATIVO
+  PROCEDIMENTAL
+  ACTITUDINAL
+}
+
+enum ActivitySubType {
+  TAREA
+  CORTO
+  PARCIAL
+  EXAMEN
+  PROYECTO
+}
+
+model StudentList {
+  id             Int             @id @default(autoincrement())
+  userId         String          @db.Uuid // Referencia al Teacher en el microservicio de Auth
+  name           String          @db.VarChar(100)
+  recordDate     DateTime        @db.Date
+  status         Status          @default(ACTIVE)
+  grade          Grade
+  section        Section
+  level          Level
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  students       Student[]
+  classroomLists ClassroomList[]
+
+  @@map("student_lists")
+}
+
+model Student {
+  id                Int                @id @default(autoincrement())
+  userId            String             @db.Uuid // Referencia al Teacher en el microservicio de Auth
+  firstName         String             @db.VarChar(200)
+  lastName          String             @db.VarChar(200)
+  code              String             @db.VarChar(50)
+  listId            Int
+  status            Status             @default(ACTIVE)
+  birthday          DateTime?          @db.Date
+  motherNumber      String?            @db.VarChar(50)
+  fatherNumber      String?            @db.VarChar(50)
+  phoneNumber       String?            @db.VarChar(50)
+
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+
+  list              StudentList        @relation(fields: [listId], references: [id])
+  classroomStudents ClassroomStudent[]
+
+  @@map("students")
+}
+
+model Classroom {
+  id             Int             @id @default(autoincrement())
+  userId         String          @db.Uuid // Referencia al Teacher en el microservicio de Auth
+  name           String          @db.VarChar(100)
+  type           ClassroomType
+  status         Status          @default(ACTIVE)
+  recordDate     DateTime        @db.Date
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  classroomLists ClassroomList[]
+
+  @@map("classrooms")
+}
+
+model ClassroomList {
+  id            Int             @id @default(autoincrement())
+  classroomId   Int
+  listId        Int
+
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+
+  classroom     Classroom       @relation(fields: [classroomId], references: [id])
+  list          StudentList     @relation(fields: [listId], references: [id])
+
+  classroomStudents ClassroomStudent[]
+  activityClasses   ActivityClass[]
+
+  @@map("classroom_lists")
+}
+
+model ClassroomStudent {
+  id              Int               @id @default(autoincrement())
+  studentId       Int
+  classroomListId Int
+  unitNumber      Int
+  qualification   Float             @default(0.0) // Se actualiza mediante Casos de Uso (reemplazo de Trigger)
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+
+  student         Student           @relation(fields: [studentId], references: [id])
+  classroomList   ClassroomList     @relation(fields: [classroomListId], references: [id])
+
+  activityStudents ActivityStudent[]
+
+  @@map("classroom_students")
+}
+
+model ActivityClass {
+  id              Int               @id @default(autoincrement())
+  name            String            @db.VarChar(100)
+  date            DateTime          @db.Date
+  qualification   Float
+  classroomListId Int
+  type            ActivityType
+  subType         ActivitySubType
+  ref             Int?
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+
+  classroomList   ClassroomList     @relation(fields: [classroomListId], references: [id])
+
+  activityStudents ActivityStudent[]
+
+  @@map("activity_classes")
+}
+
+model ActivityStudent {
+  id                         Int              @id @default(autoincrement())
+  classroomStudentId         Int
+  activityClassId            Int
+  declarativeQualification   Float            @default(0.0)
+  attitudinalQualification   Float            @default(0.0)
+  proceduralQualification    Float            @default(0.0)
+
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  deletedAt                  DateTime?
+
+  classroomStudent           ClassroomStudent @relation(fields: [classroomStudentId], references: [id])
+  activityClass              ActivityClass    @relation(fields: [activityClassId], references: [id])
+
+  @@map("activity_students")
+}
