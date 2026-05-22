@@ -56,3 +56,45 @@ pnpm run test:cov # Ver cobertura
 ## Documentación de la API (Swagger)
 La documentación interactiva de los endpoints, payloads esperados y la estructura de respuesta estándar (Interceptor) está disponible arrancando el proyecto e ingresando a:
 `http://localhost:3000/api/docs`
+
+---
+
+## 🛠️ Solución de Errores Comunes (Para Principiantes)
+
+Si es tu primera vez levantando el proyecto o configurando Prisma 7, podrías encontrarte con alguno de estos errores. ¡Aquí te explicamos qué significan y cómo solucionarlos fácilmente!
+
+### 1. Error de TypeScript: `Property '...' does not exist on type 'PrismaService'`
+**¿Por qué ocurre?** 
+TypeScript no reconoce las tablas de tu base de datos porque el "Prisma Client" (el código que conecta tu app con la base de datos) aún no se ha generado o está desactualizado con respecto a tu archivo `schema.prisma`.
+**¿Cómo solucionarlo?**
+Simplemente dile a Prisma que lea tu esquema y genere el cliente de nuevo ejecutando este comando en tu terminal:
+```bash
+npx prisma generate
+```
+
+### 2. Error: `The datasource property url is no longer supported in schema files.`
+**¿Por qué ocurre?**
+En versiones antiguas de Prisma, la URL de conexión se ponía dentro del archivo `prisma/schema.prisma`. A partir de Prisma 7, esto ya no está permitido y lanzará un error si intentas generar el cliente con la URL ahí.
+**¿Cómo solucionarlo?**
+1. Abre tu archivo `prisma/schema.prisma`.
+2. Asegúrate de que el bloque `datasource` se vea exactamente así (sin la línea de `url`):
+```prisma
+datasource db {
+  provider = "postgresql"
+}
+```
+3. La URL de la base de datos ahora se lee desde `prisma.config.ts` y tu archivo `.env`.
+
+### 3. Error: `PrismaClientInitializationError: PrismaClient needs to be constructed with a non-empty, valid PrismaClientOptions`
+**¿Por qué ocurre?**
+Prisma 7 eliminó su antiguo motor interno y ahora exige que le pases un "Adaptador" (Driver Adapter) nativo para conectarse a PostgreSQL.
+**¿Cómo solucionarlo?**
+1. Asegúrate de tener instalados los adaptadores: `pnpm install pg @prisma/adapter-pg`
+2. El archivo de conexión (`src/infrastructure/prisma/prisma.service.ts`) ya viene configurado en este proyecto para crear un "Pool" de PostgreSQL y pasárselo a Prisma. Si llegas a ver el error, asegúrate de no haber borrado este constructor:
+```typescript
+  constructor() {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const adapter = new PrismaPg(pool);
+    super({ adapter }); 
+  }
+```
